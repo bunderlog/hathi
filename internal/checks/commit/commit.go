@@ -42,6 +42,7 @@ type Rules struct {
 	Types     []string // the types a subject may have; nil for any
 	Scopes    []string // the scopes a subject may have; nil for any
 	MaxLength int      // the longest line, in characters; 0 for no limit
+	ASCII     bool     // whether a message may hold only ASCII characters
 }
 
 // Default is config-conventional's Rules.
@@ -67,8 +68,9 @@ func Check(rules Rules) checks.Check {
 // its types and scopes, a description not starting in uppercase (quoted text aside) nor ending in
 // `.`, a trimmed header, a body after a blank line, lines of up to 100 characters, and a breaking
 // change footer as `BREAKING CHANGE: description`, in uppercase (its synonym `BREAKING-CHANGE`
-// too). Footers are the trailing paragraphs that open with one. Lines starting with `#` don't
-// count, and a message Git writes itself, such as a merge's, passes.
+// too), and with `rules.ASCII` only ASCII characters. Footers are the trailing paragraphs that open
+// with one. Lines starting with `#` don't count, and a message Git writes itself, such as a
+// merge's, passes.
 func why(message string, rules Rules) string {
 	var lines []string
 	for _, line := range newline.Split(checks.AboveScissors(message), -1) {
@@ -109,6 +111,14 @@ func why(message string, rules Rules) string {
 	for _, line := range lines {
 		if n := utf8.RuneCountInString(line); rules.MaxLength > 0 && n > rules.MaxLength {
 			return fmt.Sprintf("\"%s…\" is %d characters, over %d", prefix(line, 40), n, rules.MaxLength)
+		}
+	}
+	if rules.ASCII {
+		for _, line := range lines {
+			if i := strings.IndexFunc(line, func(r rune) bool { return r >= utf8.RuneSelf }); i >= 0 {
+				r, _ := utf8.DecodeRuneInString(line[i:])
+				return fmt.Sprintf("\"%s\" has %q, not ASCII", line, r)
+			}
 		}
 	}
 	paragraphs := paragraph.Split(checks.TrimSpace(strings.Join(lines[1:], "\n")), -1)
@@ -158,14 +168,15 @@ func prefix(s string, n int) string {
 const explanation = `conventional-commits (commit-msg) looks for a commit message that is a
 Conventional Commit, as commitlint's config-conventional reads it: a "type(scope)!: description"
 subject with one of the types and scopes in .hathi.yml, a description not starting in uppercase nor
-ending in ".", a blank line before the body, lines of up to max-length characters, and a breaking
-change footer as "BREAKING CHANGE: description". Lines starting with # don't count, and a message
-Git writes itself, such as a merge's or a revert's, passes. With pr-title on, hathi check ci checks
-a pull request's title the same way.
+ending in ".", a blank line before the body, lines of up to max-length characters, a breaking
+change footer as "BREAKING CHANGE: description", and with ascii on, only ASCII characters, so a
+message in another alphabet or with typographic quotes and dashes fails. Lines starting with #
+don't count, and a message Git writes itself, such as a merge's or a revert's, passes. With
+pr-title on, hathi check ci checks a pull request's title the same way.
 
 To fix it, rewrite the message: git commit --amend for the last commit, git rebase -i for an older
 one, or edit the pull request's title.
 
-To change what passes, set types, scopes or max-length under conventional-commits in .hathi.yml;
-conventional-commits: false turns it off.
+To change what passes, set types, scopes, max-length or ascii under conventional-commits in
+.hathi.yml; conventional-commits: false turns it off.
 `

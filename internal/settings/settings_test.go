@@ -44,6 +44,7 @@ conventional-commits:
   types: any
   scopes: [api, ui]
   max-length: 0
+  ascii: true
   pr-title: true
 no-ai-coauthor: false
 no-large-files: {max-size: 5000}
@@ -51,7 +52,7 @@ linear-history: false
 `)
 	want := Settings{
 		Off:     []string{"no-ai-coauthor", "linear-history"},
-		Commit:  commit.Rules{Scopes: []string{"api", "ui"}},
+		Commit:  commit.Rules{Scopes: []string{"api", "ui"}, ASCII: true},
 		PRTitle: true,
 		MaxSize: 5000,
 	}
@@ -71,6 +72,7 @@ conventional-commits:
   max-length: -1
   pr-title: yes
   body: true
+  ascii: "true"
 no-large-files: {max-size: 0}
 no-ai-coauthor: off
 linear-history: false
@@ -83,8 +85,9 @@ linear-history: false
 		{6, "conventional-commits: max-length is -1, under 0"},
 		{7, "conventional-commits: pr-title is not true or false"},
 		{8, `"body" is not a setting of conventional-commits`},
-		{9, "no-large-files: max-size is 0, under 1"},
-		{10, "no-ai-coauthor is not true or false"},
+		{9, "conventional-commits: ascii is not true or false"},
+		{10, "no-large-files: max-size is 0, under 1"},
+		{11, "no-ai-coauthor is not true or false"},
 	}
 	if !slices.Equal(problems, want) {
 		t.Errorf("got %v, want %v", problems, want)
@@ -125,7 +128,7 @@ func TestSchema_HasTheSettingsKeys(t *testing.T) {
 		t.Errorf("got %v, want %v", got, want)
 	}
 	for name, want := range map[string][]string{
-		"conventional-commits": {"max-length", "pr-title", "scopes", "types"},
+		"conventional-commits": {"ascii", "max-length", "pr-title", "scopes", "types"},
 		"no-large-files":       {"max-size"},
 	} {
 		t.Run(name, func(t *testing.T) {

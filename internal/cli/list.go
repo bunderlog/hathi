@@ -102,7 +102,7 @@ func optionsOf(s settings.Settings, name string) []option {
 	case "conventional-commits":
 		return []option{
 			{"types", listOrAny(s.Commit.Types)}, {"scopes", listOrAny(s.Commit.Scopes)},
-			{"max-length", s.Commit.MaxLength}, {"pr-title", s.PRTitle},
+			{"max-length", s.Commit.MaxLength}, {"ascii", s.Commit.ASCII}, {"pr-title", s.PRTitle},
 		}
 	case "no-large-files":
 		return []option{{"max-size", s.MaxSize}}

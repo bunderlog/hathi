@@ -185,3 +185,28 @@ func TestCheck_TakesItsOwnScopesOrAny(t *testing.T) {
 	}
 	expect(t, "feat(web): x", Default, "")
 }
+
+// No test in `baloo`, which has no ascii: with it on, a message holds only ASCII characters,
+// comments and the scissors' tail aside, and a message Git writes itself passes.
+func TestCheck_TakesASCIIOnly(t *testing.T) {
+	ascii := Default
+	ascii.ASCII = true
+	for _, message := range []string{
+		"docs: record Sunduk's decisions",
+		"feat: x\n\nBody, with a tab\tand `code`.",
+		"feat: x\n# Кириллица in a comment",
+		"feat: x\n# ------------------------ >8 ------------------------\nдифф",
+		"Merge branch 'фича' into main",
+	} {
+		t.Run(message, func(t *testing.T) { expect(t, message, ascii, "") })
+	}
+	for _, c := range []struct{ message, want string }{
+		{"docs: record Сундук's decisions", `"docs: record Сундук's decisions" has 'С', not ASCII`},
+		{"feat: x\n\nA body — with a dash.", `"A body — with a dash." has '—', not ASCII`},
+		{"fix: say “hi”", `"fix: say “hi”" has '“', not ASCII`},
+		{"feat: é", `"feat: é" has 'é', not ASCII`},
+	} {
+		t.Run(c.message, func(t *testing.T) { expect(t, c.message, ascii, c.want) })
+	}
+	expect(t, "docs: record Сундук's decisions", Default, "")
+}
