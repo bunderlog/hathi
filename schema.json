@@ -28,6 +28,10 @@
               "type": "integer",
               "minimum": 0
             },
+            "ascii": {
+              "description": "Whether a message may hold only ASCII characters: on where commit messages are in English only. false without it.",
+              "type": "boolean"
+            },
             "pr-title": {
               "description": "Whether hathi check ci checks a pull request's title too: on where the repo allows squash merges. false without it.",
               "type": "boolean"

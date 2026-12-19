@@ -99,6 +99,14 @@ func Parse(text string) (Settings, []Problem) {
 				"max-length": func(n *yaml.Node) string {
 					return integer(n, &s.Commit.MaxLength, 0)
 				},
+				"ascii": func(n *yaml.Node) string {
+					on, ok := boolean(n)
+					if !ok {
+						return "is not true or false"
+					}
+					s.Commit.ASCII = on
+					return ""
+				},
 				"pr-title": func(n *yaml.Node) string {
 					on, ok := boolean(n)
 					if !ok {
@@ -201,6 +209,9 @@ conventional-commits:
   scopes: any
   # The longest line, in characters; 0 for no limit.
   max-length: 100
+  # Whether a message may hold only ASCII characters: on where commit messages are in English
+  # only, so no other alphabet, typographic quote or dash gets in.
+  ascii: false
   # Whether hathi check ci checks a pull request's title too: on where the repo allows squash
   # merges, since GitHub takes a squashed commit's message from the title.
   pr-title: false

@@ -44,15 +44,18 @@ grow. `explain` and the docs name `hathi:allow-secret`; `baloo:allow-secret` pas
 already marked still pass, and so does `gitleaks:allow`, so one Allow mark serves both (ADR
 secrets).
 
-Settings in `.hathi.yml` are `baloo`'s keys under `git-hooks`, at the top level, plus `scopes` and
-`pr-title` under `conventional-commits`: each Check's name with `true`, `false` or its settings. A
-Check without its key is on with its defaults, unlike in `baloo`. The settings and their defaults:
+Settings in `.hathi.yml` are `baloo`'s keys under `git-hooks`, at the top level, plus `scopes`,
+`ascii` and `pr-title` under `conventional-commits`: each Check's name with `true`, `false` or its
+settings. A Check without its key is on with its defaults, unlike in `baloo`. The settings and
+their defaults:
 
 - `conventional-commits`: `types`, config-conventional's 11 (`build`, `chore`, `ci`, `docs`,
   `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`) or `any`; `scopes`, `any` or the
   scopes a subject may have, matched as commitlint's `scope-enum` matches them: `feat(api,ui)`
   split at `,`, `/` or `\`, each part in the list, case counting, and a subject without a scope
-  passing either way; `max-length`, the longest line, 100, `0` for no limit; `pr-title`, `false`.
+  passing either way; `max-length`, the longest line, 100, `0` for no limit; `ascii`, `false`,
+  where `true` fails a message with any character outside ASCII (Cyrillic, `é`, `—`, `“`) on a line
+  that counts, the PR title included; `pr-title`, `false`.
 - `no-large-files`: `max-size`, 1024, in KB of 1024 bytes; a file fails when it is larger.
 
 `types: any` and `scopes: any` are the string, not a list, a `scopes` list holds at least one,
